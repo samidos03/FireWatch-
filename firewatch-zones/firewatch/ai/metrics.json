@@ -1,0 +1,42 @@
+{
+  "accuracy": 0.9808,
+  "confusion_matrix": [
+    [
+      676,
+      12,
+      0
+    ],
+    [
+      23,
+      727,
+      0
+    ],
+    [
+      0,
+      7,
+      743
+    ]
+  ],
+  "labels": [
+    "normal",
+    "pre-alerte",
+    "feu"
+  ],
+  "latency_ms": 7.259,
+  "n_train": 6562,
+  "n_test": 2188,
+  "features": [
+    "smoke_pct",
+    "smoke_slope",
+    "flame",
+    "temp",
+    "humidity"
+  ],
+  "feature_importance": {
+    "smoke_pct": 0.415,
+    "smoke_slope": 0.289,
+    "flame": 0.031,
+    "temp": 0.248,
+    "humidity": 0.016
+  }
+}

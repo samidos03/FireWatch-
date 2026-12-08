@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+venv/
+.venv/
+.lgd-nfy*
+test_camera.jpg
+*.wav
