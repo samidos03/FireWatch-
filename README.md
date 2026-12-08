@@ -21,10 +21,10 @@ Tour rotative (servo SG90 + capteur de flamme IR + caméra USB) couvrant 4 zones
 | 1 | 5 LEDs (broches 29, 31, 32, 33, 35) | ✅ validé |
 | 2 | Écran OLED I2C (broches 1, 3, 5, 9) | ✅ validé |
 | 3 | 3 boutons (broches 36, 38, 40) | ✅ validé |
-| 4 | Buzzer via transistor NPN (broches 16 et 4) | en cours |
-| 5 | DHT22 | à faire |
-| 6 | Arduino : flamme + fumée | à faire |
-| 7 | Servo SG90 | à faire |
+| 4 | Buzzer via transistor NPN (broches 16 et 4) | ✅ validé |
+| 5 | DHT22 | ✅ validé |
+| 6 | Arduino : flamme + fumée (USB + DO flamme sur broche 11) | ✅ câblé et lecture OK ; tests télécommande et alcool à faire |
+| 7 | Servo SM-S4303R à rotation continue (signal broche 12, LM2596 à 5,0 V) | en cours |
 | 8 | Caméra USB | à faire |
 | 9 | Voix IA (Piper) | à faire |
 | 10 | GSM SIM800L | à faire |
