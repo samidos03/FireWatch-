@@ -37,3 +37,7 @@ python3 test_01_leds.py
 ```
 
 Ne jamais appeler le 15 pendant les tests : utiliser le numéro d'un membre de l'équipe.
+
+## Equipe
+- HADI Mohamed
+- SAMID Oussama
