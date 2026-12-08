@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireWatch Zones</title>
+<style>
+  :root { --bg:#0f1512; --card:#18211c; --ink:#e8efe9; --mute:#93a39a; --line:#2a362f;
+          --ok:#3fb36b; --warn:#e8a33d; --fire:#e5483b; --accent:#5aa2e0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+           padding:14px 16px; border-bottom:1px solid var(--line); }
+  h1 { font-size:20px; margin:0; } h2 { font-size:15px; margin:0 0 10px; color:var(--mute); font-weight:600; }
+  main { display:grid; gap:16px; padding:16px; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0,1fr); } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .pill { display:inline-block; padding:2px 10px; border-radius:99px; font-size:13px; background:var(--line); }
+  .map { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .zone { border-radius:10px; padding:12px; border:2px solid var(--line); min-height:120px; transition:.3s; }
+  .zone.s0 { border-color:var(--ok); } .zone.s1 { border-color:var(--warn); background:#2a2312; }
+  .zone.s2 { border-color:var(--fire); background:#3a1512; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { background:#5a1d17; } }
+  .zone h3 { margin:0 0 6px; font-size:15px; display:flex; justify-content:space-between; }
+  .kv { font-size:13px; color:var(--mute); } .kv b { color:var(--ink); font-weight:600; }
+  button { background:var(--line); color:var(--ink); border:1px solid #3a4a41; border-radius:8px;
+           padding:7px 11px; cursor:pointer; font-size:13px; }
+  button:hover { border-color:var(--accent); } button.red { background:#5a1d17; border-color:var(--fire); }
+  .row { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .lcd { font-family:ui-monospace, monospace; background:#1f3d17; color:#b6f27a; padding:10px 12px;
+         border-radius:6px; white-space:pre; font-size:17px; letter-spacing:1px; display:inline-block; }
+  .call { border:2px solid var(--line); } .call.active { border-color:var(--fire); }
+  ul.log { list-style:none; margin:0; padding:0; max-height:300px; overflow:auto; font-size:13px; }
+  ul.log li { padding:4px 0; border-bottom:1px solid var(--line); }
+  .muted { color:var(--mute); font-size:13px; } .warnbox { color:var(--warn); font-size:13px; }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:#333; margin-right:4px; }
+  .dot.on { background:var(--fire); } .dot.slow { background:var(--warn); } .dot.fast { background:var(--fire); animation: pulse 0.4s infinite; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌲 FireWatch Zones</h1>
+  <div class="row" style="margin:0">
+    <span class="pill" id="mode">-</span>
+    <span class="pill" id="meteo">-</span>
+    <span class="pill" id="ai">-</span>
+    <button onclick="post('/api/mode')">AUTO / MANUEL</button>
+  </div>
+</header>
+<main>
+  <section class="card">
+    <h2>Carte des zones</h2>
+    <div class="map" id="map"></div>
+  </section>
+
+  <section style="display:grid; gap:16px; align-content:start">
+    <div class="card call" id="callcard">
+      <h2>Appel Protection Civile</h2>
+      <div id="callstate" style="font-size:18px; font-weight:600">-</div>
+      <div class="muted" id="callinfo"></div>
+      <div class="row">
+        <button class="red" onclick="if(confirm('Lancer l\'appel d\'urgence maintenant ?')) post('/api/call')">📞 Appeler maintenant</button>
+        <button onclick="post('/api/ack')">🔕 Acquitter</button>
+        <button onclick="post('/api/false_alarm')">✖ Fausse alarme</button>
+      </div>
+      <p class="warnbox">⚠ Tests et démo : numéro d'un membre de l'équipe, jamais le 15.</p>
+      <details><summary class="muted">Dernier message vocal</summary><p class="muted" id="voicemsg">-</p></details>
+      <ul class="log" id="calllog"></ul>
+    </div>
+
+    <div class="card">
+      <h2>Écran LCD</h2>
+      <div class="lcd" id="lcd">                </div>
+      <div class="muted" id="signals" style="margin-top:8px"></div>
+      <div class="row" id="simbtns" hidden>
+        <button onclick="post('/api/sim/button/ack')">ACK</button>
+        <button onclick="post('/api/sim/button/ack_long')">ACK long</button>
+        <button onclick="post('/api/sim/button/mode')">MODE</button>
+        <button onclick="post('/api/sim/button/next')">NEXT</button>
+        <button onclick="post('/api/sim/button/next_long')">NEXT long</button>
+      </div>
+    </div>
+
+    <div class="card" id="simcard" hidden>
+      <h2>Simulation</h2>
+      <div class="row">
+        <button onclick="post('/api/sim/weather/dry')">☀ Air chaud et sec</button>
+        <button onclick="post('/api/sim/weather/normal')">⛅ Météo normale</button>
+      </div>
+      <p class="muted">Scénarios par zone : utilisez les boutons sur chaque zone de la carte.</p>
+    </div>
+
+    <div class="card">
+      <h2>Journal des événements</h2>
+      <ul class="log" id="events"></ul>
+    </div>
+  </section>
+</main>
+<script>
+const NAMES = ['NORMAL','ALERTE','FEU'];
+const fmt = (v, u='') => v === null || v === undefined ? '--' : v + u;
+async function post(url, body) {
+  await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body||{})});
+  refresh();
+}
+function zoneCard(z, sim) {
+  const scen = sim ? sim.scenarios[z.id] : null;
+  const simRow = sim ? `<div class="row">
+      ${['normal','smoke','hot','fire'].map(s => `<button ${scen===s?'style="border-color:var(--accent)"':''}
+        onclick="post('/api/sim/${z.id}/${s}')">${{normal:'Normal',smoke:'Fumée',hot:'Chaleur',fire:'🔥 Feu'}[s]}</button>`).join('')}
+      <button onclick="post('/api/sim/${z.id}/fault')">${sim.faults[z.id]?'Réparer':'Débrancher MQ-2'}</button></div>` : '';
+  return `<div class="zone s${z.state}">
+    <h3><span>${z.name}</span><span class="pill">${z.state_name}${z.acknowledged?' · ACK':''}${z.fault?' · DÉFAUT':''}</span></h3>
+    <div class="kv">Flamme <b>${z.flame===null?'--':(z.flame?'OUI':'non')}</b> ·
+      Fumée <b>${fmt(z.smoke,'%')}</b> (${fmt(z.slope,'%/s')}) · Sol <b>${fmt(z.temp,'°C')}</b></div>
+    <div class="kv">IA : <b>${z.ai_level===null?'--':NAMES[z.ai_level]}</b> ${z.ai_conf?'('+Math.round(z.ai_conf*100)+'%)':''}
+      · GPS ${z.gps ? z.gps[0].toFixed(4)+', '+z.gps[1].toFixed(4) : '-'}</div>
+    ${simRow}</div>`;
+}
+async function refresh() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    document.getElementById('mode').textContent = (s.simulation ? 'SIMULATION · ' : '') + 'Mode ' + s.mode;
+    document.getElementById('meteo').textContent =
+      `${fmt(s.ambient_temp,'°C')} · ${fmt(s.humidity,'%')}${s.high_risk ? ' · RISQUE ÉLEVÉ' : ''}${s.dht_fault?' · DHT HS':''}`;
+    document.getElementById('ai').textContent = s.ai.available ? `IA OK · ${s.ai.latency_ms} ms` : 'IA absente';
+    document.getElementById('map').innerHTML = s.zones.map(z => zoneCard(z, s.sim)).join('');
+    const e = s.emergency;
+    let st = 'En veille';
+    if (e.in_call) st = '📞 Appel en cours vers ' + e.number;
+    else if (e.countdown !== null) st = `⏳ Appel automatique dans ${e.countdown} s`;
+    else if (e.called) st = '✅ Appel effectué : ' + (e.last_status || '...');
+    document.getElementById('callstate').textContent = st;
+    document.getElementById('callcard').classList.toggle('active', e.in_call || e.countdown !== null);
+    document.getElementById('callinfo').textContent =
+      `Numéro : ${e.number} · GSM ${e.gsm_ready ? 'prêt' : 'hors ligne'} (signal ${fmt(e.gsm_signal)}) · voix : ${e.voice_engine || 'aucune'}` +
+      (e.voice_latency_ms ? ` (${Math.round(e.voice_latency_ms)} ms)` : '');
+    document.getElementById('voicemsg').textContent = e.last_message || '-';
+    document.getElementById('calllog').innerHTML = e.log.slice().reverse().map(l => `<li>${l}</li>`).join('');
+    if (s.sim) {
+      document.getElementById('simcard').hidden = false;
+      document.getElementById('simbtns').hidden = false;
+      document.getElementById('lcd').textContent = s.sim.lcd[0].padEnd(16) + '\n' + s.sim.lcd[1].padEnd(16);
+      document.getElementById('signals').innerHTML =
+        Object.entries(s.sim.leds).map(([k,v]) => `<span class="dot ${v}"></span>LED ${k} `).join(' ') +
+        ` · Buzzer : <b>${s.sim.buzzer}</b>`;
+    }
+    const ev = await (await fetch('/api/events?limit=25')).json();
+    document.getElementById('events').innerHTML = ev.map(x =>
+      `<li><span class="muted">${new Date(x.ts*1000).toLocaleTimeString()}</span> ${x.zone ? '['+x.zone+'] ' : ''}<b>${x.kind}</b> ${x.message}</li>`).join('');
+  } catch (err) { console.error(err); }
+}
+refresh(); setInterval(refresh, 1000);
+</script>
+</body>
+</html>

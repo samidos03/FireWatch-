@@ -1,0 +1,149 @@
+{
+ "pi5": {
+  "file": "pi5.jpg",
+  "title": "Raspberry Pi 5.jpg",
+  "license": "CC BY 4.0",
+  "artist": "SimonWaldherr",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5.jpg"
+ },
+ "cooler": {
+  "file": "cooler.jpg",
+  "title": "Raspberry Pi 5 Active Cooler PCI.jpg",
+  "license": "CC BY 4.0",
+  "artist": "RetroEditor",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Active_Cooler_PCI.jpg"
+ },
+ "psu": {
+  "file": "psu.jpg",
+  "title": "Raspberry Pi Wall Adapter Power Supply - 5.1VDC, 3.0A, 15.3W (USB-C).jpg",
+  "license": "CC BY 2.0",
+  "artist": "SparkFun Electronics",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Wall_Adapter_Power_Supply_-_5.1VDC,_3.0A,_15.3W_(USB-C).jpg"
+ },
+ "camera": {
+  "file": "camera.jpg",
+  "title": "Raspberry Pi Camera Module v2 with ribbon.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "the Raspberry Pi Foundation",
+  "page": "https://commons.wikimedia.org/wiki/File:Raspberry_Pi_Camera_Module_v2_with_ribbon.jpg"
+ },
+ "servo": {
+  "file": "servo.jpg",
+  "title": "Micro Servo Motor TowerPro MG90S e Acessórios.png",
+  "license": "CC0",
+  "artist": "Luiz Augusto Souza de Mesquita",
+  "page": "https://commons.wikimedia.org/wiki/File:Micro_Servo_Motor_TowerPro_MG90S_e_Acess%C3%B3rios.png"
+ },
+ "dht22": {
+  "file": "dht22.jpg",
+  "title": "AM2302 (DHT22) digital temperature and humidity sensor module.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Suyash Dwivedi",
+  "page": "https://commons.wikimedia.org/wiki/File:AM2302_(DHT22)_digital_temperature_and_humidity_sensor_module.jpg"
+ },
+ "lcd": {
+  "file": "lcd.jpg",
+  "title": "MELT 16x2 LCD alphanumeric display 02(DXO).jpg",
+  "license": "CC0",
+  "artist": "Retired electrician",
+  "page": "https://commons.wikimedia.org/wiki/File:MELT_16x2_LCD_alphanumeric_display_02(DXO).jpg"
+ },
+ "led": {
+  "file": "led.jpg",
+  "title": "5mm Red LED.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "oomlout",
+  "page": "https://commons.wikimedia.org/wiki/File:5mm_Red_LED.jpg"
+ },
+ "button": {
+  "file": "button.jpg",
+  "title": "Tactile switches.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Scwerllguy",
+  "page": "https://commons.wikimedia.org/wiki/File:Tactile_switches.jpg"
+ },
+ "buzzer": {
+  "file": "buzzer.jpg",
+  "title": "Piezo.jpg",
+  "license": "CC BY-SA 2.0 de",
+  "artist": "Stefan Riepl (Quark48)",
+  "page": "https://commons.wikimedia.org/wiki/File:Piezo.jpg"
+ },
+ "transistor": {
+  "file": "transistor.jpg",
+  "title": "BC547 Transistor - 01.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Suyash Dwivedi",
+  "page": "https://commons.wikimedia.org/wiki/File:BC547_Transistor_-_01.jpg"
+ },
+ "gsm": {
+  "file": "gsm.jpg",
+  "title": "SimCom SIM900 GSM-GPRS.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Aseel zm",
+  "page": "https://commons.wikimedia.org/wiki/File:SimCom_SIM900_GSM-GPRS.jpg"
+ },
+ "dcdc": {
+  "file": "dcdc.jpg",
+  "title": "LM2596 buck converter module, MP1584 buck converter module, and SDB628 boost converter module.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Matthew Berardi",
+  "page": "https://commons.wikimedia.org/wiki/File:LM2596_buck_converter_module,_MP1584_buck_converter_module,_and_SDB628_boost_converter_module.jpg"
+ },
+ "soundcard": {
+  "file": "soundcard.jpg",
+  "title": "TRRS to USB adapter.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "DieNase666",
+  "page": "https://commons.wikimedia.org/wiki/File:TRRS_to_USB_adapter.JPG"
+ },
+ "resistor": {
+  "file": "resistor.jpg",
+  "title": "Electronic-Axial-Lead-Resistors-Array.jpg",
+  "license": "Public domain",
+  "artist": "Evan-Amos",
+  "page": "https://commons.wikimedia.org/wiki/File:Electronic-Axial-Lead-Resistors-Array.jpg"
+ },
+ "capacitor": {
+  "file": "capacitor.jpg",
+  "title": "Electrolytic capacitors-P1090328.JPG",
+  "license": "CC0",
+  "artist": "Elcap",
+  "page": "https://commons.wikimedia.org/wiki/File:Electrolytic_capacitors-P1090328.JPG"
+ },
+ "breadboard": {
+  "file": "breadboard.jpg",
+  "title": "400 points breadboard.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "oomlout",
+  "page": "https://commons.wikimedia.org/wiki/File:400_points_breadboard.jpg"
+ },
+ "jumper": {
+  "file": "jumper.jpg",
+  "title": "A few Jumper Wires.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "oomlout",
+  "page": "https://commons.wikimedia.org/wiki/File:A_few_Jumper_Wires.jpg"
+ },
+ "uno": {
+  "file": "uno.jpg",
+  "title": "Arduino Uno - R3.jpg",
+  "license": "CC BY 2.0",
+  "artist": "SparkFun Electronics from Boulder, USA",
+  "page": "https://commons.wikimedia.org/wiki/File:Arduino_Uno_-_R3.jpg"
+ },
+ "webcam": {
+  "file": "webcam.jpg",
+  "title": "USB webcam for PC.jpg",
+  "license": "CC0",
+  "artist": "WrS.tm.pl",
+  "page": "https://commons.wikimedia.org/wiki/File:USB_webcam_for_PC.jpg"
+ },
+ "sg90": {
+  "file": "sg90.jpg",
+  "title": "Micro Servo Motor TowerPro SG90 e Acessórios.png",
+  "license": "CC0",
+  "artist": "Luiz Augusto Souza de Mesquita",
+  "page": "https://commons.wikimedia.org/wiki/File:Micro_Servo_Motor_TowerPro_SG90_e_Acess%C3%B3rios.png"
+ }
+}
