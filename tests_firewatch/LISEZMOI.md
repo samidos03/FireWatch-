@@ -22,6 +22,7 @@ python3 test_01_leds.py
 | 5 | test_05_dht22.py | DHT22 | Au moins 3 mesures sur 5 |
 | 6 | test_06_arduino_flamme_fumee.py | Arduino + KY-026 + MQ-2 | La valeur flamme change avec un briquet ; DO = FLAMME |
 | 7 | test_07_servo.py | Servo SG90 (LM2596 n°1) | 0°, 45°, 90°, 135°, 180° puis retour à 90° |
+| 7b | test_07b_servo_continu.py | Servo SM-S4303R à rotation continue (LM2596 à 5,0 V) | Immobile à l'arrêt (sinon régler la vis), puis tourne dans les deux sens |
 | 8 | test_08_camera.py | Caméra USB | Photo test_camera.jpg |
 | 9 | test_09_voix_ia.py | Adaptateur audio + Piper | Phrase claire dans le casque |
 | 10 | test_10_gsm.py | SIM800L V2.0 + SIM | OK, SIM READY, signal ≥ 10, réseau OK |
