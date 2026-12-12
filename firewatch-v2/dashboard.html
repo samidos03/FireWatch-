@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FireWatch – Tableau de bord</title>
+<style>
+  :root{--vert:#1f8a4c;--vert-c:#e6f4ea;--orange:#e8730c;--rouge:#d62828;--rouge-c:#fdeaea;
+        --fond:#f4f6f3;--carte:#fff;--texte:#1d2b22;--gris:#6b7a70;--bord:#dfe6e0}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fond);color:var(--texte)}
+  header{display:flex;align-items:center;gap:18px;padding:14px 28px;background:#fff;border-bottom:3px solid var(--vert)}
+  header img{height:70px}
+  header h1{margin:0;font-size:24px}
+  header p{margin:2px 0 0;color:var(--gris);font-size:14px}
+  .pill{margin-left:auto;padding:8px 16px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}
+  .pill.ok{background:var(--vert-c);color:var(--vert)} .pill.ko{background:var(--rouge-c);color:var(--rouge)}
+  main{max-width:1250px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:2fr 1fr;gap:18px}
+  .carte{background:var(--carte);border:1px solid var(--bord);border-radius:14px;padding:18px}
+  .carte h2{margin:0 0 12px;font-size:16px;color:var(--gris);text-transform:uppercase;letter-spacing:.04em}
+  #etat{grid-column:1/-1;display:flex;align-items:center;gap:22px;padding:22px 26px;border-radius:14px;
+        background:var(--vert);color:#fff;transition:background .3s}
+  #etat.feu{background:var(--rouge);animation:pulse 1s infinite}
+  #etat.pre{background:var(--orange)}
+  #etat.risque{background:#d4a106}
+  @keyframes pulse{50%{filter:brightness(1.18)}}
+  #etat .icone{font-size:54px} #etat h2{margin:0;font-size:30px} #etat p{margin:4px 0 0;opacity:.92}
+  #etat .droite{margin-left:auto;text-align:right;font-size:14px;opacity:.95}
+  .tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .jauge{height:6px;border-radius:3px;background:#e3e9e4;margin-top:8px;overflow:hidden}
+  .jauge div{height:100%;width:0;background:var(--vert);transition:width .5s}
+  .tuile.alerte .jauge div{background:var(--rouge)}
+  .tuile{border:1px solid var(--bord);border-radius:12px;padding:14px;background:#fafcfa}
+  .tuile .lab{color:var(--gris);font-size:13px}
+  .tuile .val{font-size:28px;font-weight:700;margin-top:6px}
+  .tuile .sous{color:var(--gris);font-size:12px;margin-top:2px}
+  .tuile.alerte{border-color:var(--rouge);background:var(--rouge-c)} .tuile.alerte .val{color:var(--rouge)}
+  .photo{width:100%;aspect-ratio:16/9;max-height:380px;object-fit:cover;border-radius:10px;background:#e9eee9;display:block}
+  .vide{width:100%;aspect-ratio:16/9;max-height:380px;border-radius:10px;background:#e9eee9;display:flex;align-items:center;
+        justify-content:center;color:var(--gris)}
+  .boutons{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  button{border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer}
+  .b-vert{background:var(--vert);color:#fff} .b-orange{background:var(--orange);color:#fff}
+  ul{list-style:none;margin:0;padding:0;max-height:430px;overflow:auto;font-size:13px}
+  li{padding:7px 0;border-bottom:1px solid var(--bord);display:flex;gap:10px}
+  li .h{color:var(--gris);font-variant-numeric:tabular-nums;white-space:nowrap}
+  li.feu{color:var(--rouge);font-weight:600}
+  .conf{display:grid;grid-template-columns:1fr auto;gap:8px 12px;font-size:14px}
+  .ok{color:var(--vert);font-weight:600} .ko{color:var(--gris)}
+  .gauche{display:flex;flex-direction:column;gap:18px} .colonne{display:flex;flex-direction:column;gap:18px}
+  @media(max-width:900px){main{grid-template-columns:1fr}.tuiles{grid-template-columns:repeat(2,1fr)}
+    header img{height:50px}#etat .droite{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <img src="/logo.jpg" alt="Logo FireWatch">
+  <div><h1>FireWatch – Surveillance incendie</h1><p id="zone">Zone</p></div>
+  <span class="pill ok" id="connexion">● En ligne</span>
+</header>
+<main>
+  <section id="etat">
+    <div class="icone" id="icone">🌲</div>
+    <div><h2 id="titre">Situation normale</h2><p id="detail">Aucune flamme détectée</p></div>
+    <div class="droite"><div id="heure">--:--:--</div><div id="gps"></div></div>
+  </section>
+
+  <div class="gauche">
+    <section class="carte">
+      <h2>Capteurs</h2>
+      <div class="tuiles">
+        <div class="tuile" id="t-flamme"><div class="lab">🔥 Capteur de flamme</div><div class="val" id="flamme">–</div><div class="sous">IR · GPIO17</div></div>
+        <div class="tuile" id="t-temp"><div class="lab">🌡️ Température</div><div class="val" id="temp">–</div><div class="sous">DHT22 · GPIO23</div></div>
+        <div class="tuile"><div class="lab">💧 Humidité</div><div class="val" id="hum">–</div><div class="sous">DHT22</div></div>
+        <div class="tuile" id="t-gaz"><div class="lab">💨 Gaz / fumée</div><div class="val" id="gaz">–</div><div class="jauge"><div id="gaz-jauge"></div></div><div class="sous" id="gaz-sous">MQ-2 · Arduino</div></div>
+        <div class="tuile" id="t-ia"><div class="lab">🤖 IA caméra</div><div class="val" id="ia" style="font-size:18px;white-space:pre-line;line-height:1.25">–</div><div class="sous" id="ia-sous">YOLOv8n</div></div>
+        <div class="tuile"><div class="lab">🚨 Alertes</div><div class="val" id="alertes">0</div><div class="sous" id="demarrage">depuis le démarrage</div></div>
+      </div>
+    </section>
+    <section class="carte" id="carte-video" style="display:none">
+      <h2>🎥 Caméra IA en direct</h2>
+      <img class="photo" id="video" alt="Caméra IA en direct">
+      <div class="sous" style="color:var(--gris);font-size:13px;margin-top:8px">Boîtes <b style="color:#e02828">rouges</b> = feu · <b style="color:#888">grises</b> = fumée (YOLOv8n)</div>
+    </section>
+    <section class="carte">
+      <h2>Dernière photo</h2>
+      <div id="cadre"><div class="vide">Aucune photo pour l'instant</div></div>
+      <div class="sous" id="photo-info" style="color:var(--gris);font-size:13px;margin-top:8px"></div>
+      <div class="boutons">
+        <button class="b-vert" onclick="action('photo')">📷 Prendre une photo</button>
+        <button class="b-orange" onclick="action('silence')">🔕 Couper le buzzer</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="colonne">
+    <section class="carte">
+      <h2>Système</h2>
+      <div class="conf" id="conf"></div>
+    </section>
+    <section class="carte">
+      <h2>Journal</h2>
+      <ul id="journal"></ul>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let photoActuelle = null;
+
+function action(nom){ fetch('/api/' + nom, {method:'POST'}); }
+
+function majPhoto(nom, heure){
+  if (!nom || nom === photoActuelle) return;
+  const img = new Image();                       // préchargement : pas de clignotement
+  img.className = 'photo'; img.alt = 'Dernière photo';
+  img.onload = () => { $('cadre').replaceChildren(img); photoActuelle = nom; };
+  img.src = '/photos/' + encodeURIComponent(nom);
+  $('photo-info').textContent = 'Prise à ' + heure;
+}
+
+async function rafraichir(){
+  try {
+    const e = await (await fetch('/api/etat', {cache:'no-store'})).json();
+    $('connexion').className = 'pill ok'; $('connexion').textContent = '● En ligne';
+    $('zone').textContent = e.zone; $('heure').textContent = e.heure; $('gps').textContent = 'GPS ' + e.gps;
+    $('etat').classList.toggle('feu', e.feu);
+    const r = e.feu ? 0 : (e.risque || 0);          // 1 = risque, 2 = danger
+    $('etat').classList.toggle('risque', r === 1);
+    $('etat').classList.toggle('pre', r === 2);
+    $('icone').textContent = e.feu ? '🔥' : r === 2 ? '⚠️' : r === 1 ? '🟡' : '🌲';
+    $('titre').textContent = e.feu ? 'FEU DÉTECTÉ' : r === 2 ? 'DANGER D\'INCENDIE' : r === 1 ? 'PRÉ-ALERTE' : 'Situation normale';
+    $('detail').textContent = e.feu ? 'Feu détecté depuis ' + e.depuis + (e.niveau ? ' — ' + e.niveau : '')
+                                    : (e.niveau || 'Aucune flamme détectée');
+    const g = e.gaz || {};
+    $('gaz').textContent = g.actif ? (g.chauffe ? g.valeur : '+' + g.hausse) : '–';
+    $('gaz-jauge').style.width = g.actif ? g.pourcent + '%' : '0';
+    $('gaz-sous').textContent = !g.actif ? 'MQ-2 non branché' : g.chauffe ? 'MQ-2 · préchauffage…'
+                              : `valeur ${g.valeur} · normal ${g.base} · pré-alerte +${g.seuil}`;
+    $('t-gaz').classList.toggle('alerte', !!g.alerte);
+    const ia = e.ia || {};
+    $('ia').textContent = ia.actif ? `Feu ${ia.feu} %\nFumée ${ia.fumee} %` : 'non active';
+    $('ia-sous').textContent = ia.actif ? `YOLOv8n · ${ia.fps} img/s` : 'modèle absent';
+    $('t-ia').classList.toggle('alerte', !!(ia.feu_ok || ia.fumee_ok));
+    if (ia.actif && !videoLancee) { videoLancee = true; $('carte-video').style.display = ''; boucleVideo(); }
+    $('flamme').textContent = e.flamme ? 'FLAMME' : 'Rien';
+    $('t-flamme').classList.toggle('alerte', e.flamme);
+    $('temp').textContent = e.temperature == null ? '–' : e.temperature.toFixed(1) + ' °C';
+    $('t-temp').classList.toggle('alerte', e.temperature != null && e.temperature >= e.seuil_temp);
+    $('hum').textContent = e.humidite == null ? '–' : Math.round(e.humidite) + ' %';
+    $('alertes').textContent = e.alertes;
+    $('demarrage').textContent = 'depuis ' + e.demarrage;
+    majPhoto(e.photo, e.photo_heure);
+    const c = e.config;
+    $('conf').innerHTML = [
+      ['Telegram', c.telegram], ['Voix IA', c.voix], ['Appel', c.appel],
+      ['Gaz MQ-2', c.gaz], ['IA', c.ia], ['Caméra', c.camera], ['DHT22', e.dht_ok ? 'OK' : ''], ['Écran OLED', e.oled_ok ? 'OK' : '']
+    ].map(([k, v]) => `<span>${k}</span><span class="${v ? 'ok' : 'ko'}">${v || 'non'}</span>`).join('');
+    $('journal').innerHTML = e.journal.map(([h, m]) =>
+      `<li class="${/FEU|ALERTE/.test(m) ? 'feu' : ''}"><span class="h">${h}</span><span>${m
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span></li>`).join('');
+  } catch (err) {
+    $('connexion').className = 'pill ko'; $('connexion').textContent = '● Hors ligne';
+  }
+}
+// Vidéo en direct : flux continu /video (le Pi envoie chaque image dès qu'elle est prête).
+// On lit le flux nous-mêmes : si une image arrive pendant qu'on affiche la précédente, on la saute
+// (toujours l'image la plus récente) ; si rien n'arrive pendant 3 s, on se reconnecte tout seul.
+let videoLancee = false;
+async function boucleVideo() {
+  const img = $('video'), dec = new TextDecoder();
+  while (true) {
+    const stop = new AbortController();
+    let derniere = Date.now(), occupe = false;
+    const garde = setInterval(() => { if (Date.now() - derniere > 3000) stop.abort(); }, 1000);
+    try {
+      const r = await fetch('/video', {cache: 'no-store', signal: stop.signal});
+      const lecteur = r.body.getReader();
+      let tampon = new Uint8Array(0);
+      while (true) {
+        const {value, done} = await lecteur.read();
+        if (done) break;
+        const t = new Uint8Array(tampon.length + value.length); t.set(tampon); t.set(value, tampon.length); tampon = t;
+        while (true) {                                   // découper : en-têtes \r\n\r\n puis Content-Length octets
+          let fin = -1;
+          for (let i = 0; i + 3 < tampon.length; i++)
+            if (tampon[i] === 13 && tampon[i+1] === 10 && tampon[i+2] === 13 && tampon[i+3] === 10) { fin = i; break; }
+          if (fin < 0) break;
+          const m = /Content-Length:\s*(\d+)/i.exec(dec.decode(tampon.subarray(0, fin)));
+          if (!m) { tampon = tampon.subarray(fin + 4); continue; }
+          const debut = fin + 4, taille = parseInt(m[1]);
+          if (tampon.length < debut + taille) break;
+          const jpg = tampon.slice(debut, debut + taille);
+          tampon = tampon.subarray(debut + taille);
+          derniere = Date.now();
+          if (!occupe) {                                 // afficher sans écran vide
+            occupe = true;
+            const url = URL.createObjectURL(new Blob([jpg], {type: 'image/jpeg'}));
+            const pret = new Image(); pret.src = url;
+            pret.decode().then(() => {
+              const ancien = img.src; img.src = url;
+              if (ancien.startsWith('blob:')) URL.revokeObjectURL(ancien);
+            }).catch(() => URL.revokeObjectURL(url)).finally(() => { occupe = false; });
+          }
+        }
+      }
+    } catch (err) { }
+    clearInterval(garde);
+    try { stop.abort(); } catch (e) { }
+    await new Promise(ok => setTimeout(ok, 1000));       // coupure : on réessaie dans 1 s
+  }
+}
+rafraichir(); setInterval(rafraichir, 1000);
+</script>
+</body>
+</html>
