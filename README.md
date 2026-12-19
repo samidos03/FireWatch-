@@ -1,8 +1,30 @@
+<p align="center">
+  <img src="docs/images/logo_fssm.png" height="80" alt="FSSM - Université Cadi Ayyad">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/images/logo_firewatch.jpg" height="80" alt="FireWatch">
+</p>
+
 # FireWatch
 
-Détection d'incendie de forêt sur Raspberry Pi 5 (PFM, Master IA M1, FSSM, 2026/2027).
+Détection d'incendie de forêt sur Raspberry Pi 5. Projet de fin de module « Introduction aux systèmes embarqués », Master IA M1, FSSM Marrakech, 2026/2027. Encadrant : Pr. ABOUHILAL Abdelmoula. Groupe 6 : Oussama SAMID et Mohamed HADI.
 
-**Version actuelle : `firewatch-v2/`.** Une station fixe surveille une zone : capteur de flamme IR, gaz MQ-2, DHT22 et caméra avec IA (YOLOv8n). Elle signale localement (LED, buzzer, écrans OLED et LCD) et alerte sur Telegram (texte, photo, message vocal, appel).
+**Version actuelle : `firewatch-v2/`.** Une station fixe surveille une zone prédéfinie : capteur de flamme IR, gaz MQ-2, DHT22 et caméra avec IA (YOLOv8n). Elle signale localement (LED, buzzer, écrans OLED et LCD) et alerte sur Telegram (texte, photo, message vocal, appel).
+
+> Le même principe s'applique à plusieurs zones (un poste par zone) ou à une caméra qui balaie 180°.
+
+<p align="center"><img src="docs/images/00_prototype.jpg" width="620" alt="Prototype FireWatch"></p>
+<p align="center"><i>Le prototype : écran LCD 3,5", LED verte et rouge, buzzer, écran OLED, caméra et capteurs en façade.</i></p>
+
+## Principe de fonctionnement
+
+FireWatch suit quatre étapes en boucle, toutes les 0,2 s, sans envoyer d'image sur Internet pour l'analyse :
+
+1. **Mesurer** : flamme IR (GPIO), gaz MQ-2 (via l'Arduino), température et humidité (DHT22), image de la caméra.
+2. **Voir** : l'IA YOLOv8n cherche du feu et de la fumée dans chaque image (environ 20 images/s).
+3. **Décider** : une machine à 4 états choisit le niveau d'alerte, avec des temporisations contre les fausses alertes.
+4. **Alerter** : LED, buzzer, écrans, et Telegram (message, photo, vocal avec la zone, l'heure et la position GPS, appel).
+
+<p align="center"><img src="docs/images/01_chaine_fonctionnelle.png" width="760" alt="Chaîne fonctionnelle"></p>
 
 ## Les 4 situations
 
@@ -14,6 +36,11 @@ Détection d'incendie de forêt sur Raspberry Pi 5 (PFM, Master IA M1, FSSM, 202
 | Feu | flamme vue par le capteur IR ou par l'IA (confirmé si les deux) | tout + buzzer, LED rouge et appel Telegram |
 
 La photo envoyée est l'image où l'IA a le mieux vu le feu dans les 10 dernières secondes.
+
+Pour éviter les fausses alertes : un niveau doit rester stable 3 s, le risque redescend après 30 s de calme, le feu se termine après 10 s sans flamme. Le capteur IR doit voir la flamme 3 fois sur les 10 dernières lectures, l'IA 8 images sur 20. Les seuils de gaz sont relatifs à l'air normal appris au démarrage.
+
+<p align="center"><img src="docs/images/05_machine_etats.png" width="760" alt="Machine à états"></p>
+<p align="center"><img src="docs/images/06_organigramme.png" width="620" alt="Organigramme de la boucle principale"></p>
 
 ## Câblage (numéros de broche physiques)
 
@@ -28,7 +55,50 @@ La photo envoyée est l'image où l'IA a le mieux vu le feu dans les 10 dernièr
 | Caméra IMX708 | connecteur CSI (câble 15 → 22 broches) |
 | MQ-2 | AO → A1 de l'Arduino Uno, relié en USB (`/dev/ttyACM0`, croquis `firewatch_capteurs.ino`) |
 
-Le schéma complet et les tests unitaires sont dans `docs/Rapport_avancement_FireWatch.pdf`.
+<p align="center"><img src="docs/images/02_cablage.jpg" width="700" alt="Câblage sur le Raspberry Pi 5"></p>
+<p align="center"><img src="docs/images/03_schema_electrique.png" width="760" alt="Schéma électrique"></p>
+
+Le Raspberry Pi n'a pas d'entrée analogique : l'Arduino Uno lit le MQ-2 et envoie la valeur par USB toutes les 50 ms. Les LED passent par des résistances de 330 Ω (environ 4 mA).
+
+## Architecture logicielle
+
+Programme en Python. `firewatch.py` contient la boucle principale et la machine à états ; l'IA, le tableau de bord web, la voix et l'envoi Telegram tournent dans des threads séparés. Un service systemd lance tout au démarrage.
+
+<p align="center"><img src="docs/images/04_architecture_logicielle.png" width="760" alt="Architecture logicielle"></p>
+
+## Partie IA
+
+- **Modèle** : YOLOv8n (Ultralytics), 2 classes : fumée (0) et feu (1).
+- **Données** : D-Fire, environ 21 000 images annotées (licence CC0), version Kaggle « smoke-fire-detection-yolo ».
+- **Entraînement** : Google Colab / Kaggle, images 416 px, 50 époques, arrêt anticipé. mAP50 ≈ 0,72.
+- **Sur le Pi** : export NCNN (pas de PyTorch à installer), environ 20 images/s ; seuil de confiance 0,45.
+- **Fusion** : feu « confirmé » quand le capteur IR et l'IA sont d'accord.
+
+<p align="center"><img src="docs/images/07_pipeline_ia.png" width="760" alt="Chaîne d'inférence IA"></p>
+<p align="center"><img src="docs/images/08_entrainement_colab.jpg" width="700" alt="Entraînement dans Colab"></p>
+<p align="center"><i>Images D-Fire annotées pendant l'entraînement dans Google Colab.</i></p>
+
+## Résultats
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/09_alerte_telegram.jpg" width="260"><br><i>Alerte reçue sur Telegram : texte, photo annotée, vocal</i></td>
+<td align="center"><img src="docs/images/09_lcd_normal.jpg" width="300"><br><i>Écran LCD en état normal</i><br><br><img src="docs/images/09_test_briquet.jpg" width="300"><br><i>Test au briquet, à distance de la maquette</i></td>
+</tr>
+</table>
+
+- 10 composants sur 11 validés en test unitaire (le module GSM SIM800L a été remplacé par Telegram).
+- Les scénarios normal, gaz, fumée et flamme déclenchent le bon niveau d'alerte.
+- MQ-2 : environ 181 en air normal, 795 avec un briquet. Flamme détectée en environ 2 s par l'IR.
+- IA : feu détecté jusqu'à 82 %, fumée jusqu'à 71 %.
+
+Le schéma complet et les tests unitaires sont aussi dans `docs/Rapport_avancement_FireWatch.pdf`.
+
+## Planning (4 jours)
+
+Jour 1 : câblage et test de chaque composant. Jours 2 et 3 : programmation (capteurs, écrans, machine à états, alertes Telegram, tableau de bord). Jour 4 : modèle IA, tests et vérification.
+
+<p align="center"><img src="docs/images/10_planning.png" width="760" alt="Planning"></p>
 
 ## Contenu
 
@@ -37,6 +107,7 @@ Le schéma complet et les tests unitaires sont dans `docs/Rapport_avancement_Fir
 | `firewatch-v2/` | Programme complet (v2) : `firewatch.py` et ses modules, tableau de bord, écran LCD, IA, tests |
 | `firewatch-v2/ia/` | Notebooks d'entraînement YOLOv8n (Colab, Kaggle) et modèle NCNN (`modele_feu_ncnn.zip`) |
 | `docs/` | Rapport d'avancement |
+| `docs/images/` | Photos du prototype, schémas et figures de ce README |
 
 ### Fichiers de `firewatch-v2/`
 
@@ -104,5 +175,7 @@ Ne jamais appeler le 15 pendant les tests : utiliser le numéro d'un membre de l
 
 ## Équipe
 
-- HADI Mohamed
 - SAMID Oussama
+- HADI Mohamed
+
+Groupe 6, Master IA M1, Faculté des Sciences Semlalia, Université Cadi Ayyad, Marrakech. Encadrant : Pr. ABOUHILAL Abdelmoula.
