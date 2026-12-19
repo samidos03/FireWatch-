@@ -36,11 +36,7 @@ Le schéma complet et les tests unitaires sont dans `docs/Rapport_avancement_Fir
 |---|---|
 | `firewatch-v2/` | Programme complet (v2) : `firewatch.py` et ses modules, tableau de bord, écran LCD, IA, tests |
 | `firewatch-v2/ia/` | Notebooks d'entraînement YOLOv8n (Colab, Kaggle) et modèle NCNN (`modele_feu_ncnn.zip`) |
-| `docs/` | Fiche projet, guide de réalisation, liste du matériel, rapport d'avancement |
-| `schemas/` | Brochage GPIO, alimentation, montages, maquette 3D |
-| `images_materiel/` | Photos des composants (Wikimedia, crédits dans `credits.json`) |
-| `tests_firewatch/` | Premiers scripts de test par composant (v1) et croquis Arduino |
-| `firewatch-zones/` | Version 1 abandonnée : tour rotative sur 4 zones |
+| `docs/` | Rapport d'avancement |
 
 ### Fichiers de `firewatch-v2/`
 
@@ -97,7 +93,12 @@ Tester un composant seul : arrêter le service (`systemctl --user stop firewatch
 | Caméra + IA YOLOv8n (NCNN) | ✅ validé (mAP50 ≈ 0,72) ; réentraînement en cours |
 | Alertes Telegram (texte, photo, voix, appel) | ✅ validé |
 | Tableau de bord web et LCD avec caméra en direct | ✅ validé |
-| Module GSM SIM800L | ❌ abandonné, remplacé par Telegram |
+
+## Perspectives
+
+- Module GSM (SMS et appel sans Wi-Fi), en complément de Telegram.
+- Tête rotative motorisée (servomoteur ou moteur pas à pas) pour surveiller plusieurs zones.
+- Réseau de postes LoRa, énergie solaire, vision de nuit / thermique.
 
 Ne jamais appeler le 15 pendant les tests : utiliser le numéro d'un membre de l'équipe.
 
