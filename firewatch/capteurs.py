@@ -1,4 +1,4 @@
-"""DHT22 (température / humidité) et écran OLED SSD1306 pour FireWatch v2.
+"""DHT22 (température / humidité) et écran OLED SSD1306 pour FireWatch.
 
 DHT22 : lu par le pilote du noyau Linux (dans /boot/firmware/config.txt : dtoverlay=dht11,gpiopin=23).
         Ce pilote gère aussi le DHT22 ; c'est la méthode la plus fiable sur le Raspberry Pi 5.

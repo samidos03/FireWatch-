@@ -8,7 +8,7 @@
 
 Détection d'incendie de forêt sur Raspberry Pi 5. Projet de fin de module « Introduction aux systèmes embarqués », Master IA M1, FSSM Marrakech, 2026/2027. Encadrant : Pr. ABOUHILAL Abdelmoula. Groupe 6 : Oussama SAMID et Mohamed HADI.
 
-**Version actuelle : `firewatch-v2/`.** Une station fixe surveille une zone prédéfinie : capteur de flamme IR, gaz MQ-2, DHT22 et caméra avec IA (YOLOv8n). Elle signale localement (LED, buzzer, écrans OLED et LCD) et alerte sur Telegram (texte, photo, message vocal, appel).
+**Programme : `firewatch/`.** Une station fixe surveille une zone prédéfinie : capteur de flamme IR, gaz MQ-2, DHT22 et caméra avec IA (YOLOv8n). Elle signale localement (LED, buzzer, écrans OLED et LCD) et alerte sur Telegram (texte, photo, message vocal, appel).
 
 > Le même principe s'applique à plusieurs zones (un poste par zone) ou à une caméra qui balaie 180°.
 
@@ -104,12 +104,12 @@ Jour 1 : câblage et test de chaque composant. Jours 2 et 3 : programmation (cap
 
 | Dossier | Rôle |
 |---|---|
-| `firewatch-v2/` | Programme complet (v2) : `firewatch.py` et ses modules, tableau de bord, écran LCD, IA, tests |
-| `firewatch-v2/ia/` | Notebooks d'entraînement YOLOv8n (Colab, Kaggle) et modèle NCNN (`modele_feu_ncnn.zip`) |
+| `firewatch/` | Programme complet : `firewatch.py` et ses modules, tableau de bord, écran LCD, IA, tests |
+| `firewatch/ia/` | Notebooks d'entraînement YOLOv8n (Colab, Kaggle) et modèle NCNN (`modele_feu_ncnn.zip`) |
 | `docs/` | Rapport d'avancement |
 | `docs/images/` | Photos du prototype, schémas et figures de ce README |
 
-### Fichiers de `firewatch-v2/`
+### Fichiers de `firewatch/`
 
 | Fichier | Rôle |
 |---|---|
@@ -131,7 +131,7 @@ sudo apt install python3-picamera2 ffmpeg
 python3 -m venv --system-site-packages ~/firewatch/venv
 source ~/firewatch/venv/bin/activate
 pip install gpiozero flask pyserial luma.oled numpy pillow ncnn edge-tts
-cd ~/firewatch/v2 && unzip modele_feu_ncnn.zip -d modele_feu_ncnn_model
+cd ~/firewatch && unzip modele_feu_ncnn.zip -d modele_feu_ncnn_model
 ```
 
 Créer un fichier `.env` à côté de `firewatch.py` (il ne doit jamais être publié) :

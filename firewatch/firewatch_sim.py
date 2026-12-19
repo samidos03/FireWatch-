@@ -1,4 +1,4 @@
-"""FireWatch v2 - SIMULATION (sans matériel).
+"""FireWatch - SIMULATION (sans matériel).
 
 Même logique que firewatch.py (une zone, capteur de flamme IR, LED verte/rouge,
 alerte Telegram), mais le capteur et les LED sont simulés dans une page web :
@@ -97,7 +97,7 @@ def surveillance():
 app = Flask(__name__)
 
 PAGE = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>FireWatch v2 - simulation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>FireWatch - simulation</title>
 <style>
 body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#eef2ec;color:#14301c}
 header{background:#1f5a2a;color:#fff;padding:16px 22px}header h1{margin:0;font-size:24px}
@@ -121,7 +121,7 @@ button{font:600 17px system-ui;padding:14px 18px;border-radius:10px;border:0;cur
 ul{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto;font:13px ui-monospace,Consolas,monospace}
 li{padding:5px 0;border-bottom:1px solid #e3ebe4}
 </style></head><body>
-<header><h1>🔥 FireWatch v2 - simulation</h1>
+<header><h1>🔥 FireWatch - simulation</h1>
 <p>Zone A - Nord · capteur de flamme IR et LED simulés · alerte Telegram réelle si la clé est configurée</p></header>
 <main>
 <div class="card"><h2>Zone A - Nord</h2>

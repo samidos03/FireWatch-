@@ -1,4 +1,4 @@
-"""Tableau de bord web FireWatch v2 (Flask, port 5000) : état en direct, capteurs, photo, journal."""
+"""Tableau de bord web FireWatch (Flask, port 5000) : état en direct, capteurs, photo, journal."""
 import logging
 import os
 import threading

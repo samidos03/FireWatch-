@@ -1,4 +1,4 @@
-"""FireWatch v2 : une zone, capteur de flamme IR, LED verte/rouge, alerte Telegram.
+"""FireWatch : une zone, capteur de flamme IR, LED verte/rouge, alerte Telegram.
 
 Câblage (Pi posé ports USB en haut) :
   capteur de flamme : VCC -> broche 1, GND -> broche 9, D0 -> broche 11 (GPIO17)

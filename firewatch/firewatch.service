@@ -1,9 +1,9 @@
 [Unit]
-Description=FireWatch v2 - surveillance incendie
+Description=FireWatch - surveillance incendie
 After=pipewire.service
 
 [Service]
-WorkingDirectory=/home/firewatch/firewatch/v2
+WorkingDirectory=/home/firewatch/firewatch
 ExecStartPre=/bin/sleep 15
 ExecStart=/home/firewatch/firewatch/venv/bin/python -u firewatch.py
 KillSignal=SIGINT
